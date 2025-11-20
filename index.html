@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title> Calculator || Abhi</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Poppins, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1d2b64, #f8cdda);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .calculator {
+            width: 100%;
+            max-width: 360px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .display {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 2.3rem;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: right;
+            word-wrap: break-word;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            font-size: 1.4rem;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .operator {
+            background: #ff7f50;
+        }
+        
+        .equal {
+            background: #4caf50;
+        }
+        
+        .clear {
+            background: #ff3b3b;
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        @media (max-width: 480px) {
+            .display {
+                font-size: 1.9rem;
+            }
+            .btn {
+                font-size: 1.2rem;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+        <h1>Calculator</h1><br>
+        <div class="display" id="display">0</div>
+
+        <div class="buttons">
+            <button class="btn clear" data-action="clear">C</button>
+            <button class="btn" data-action="delete">⌫</button>
+            <button class="btn operator" data-action="operator" data-value="/">÷</button>
+            <button class="btn operator" data-action="operator" data-value="*">×</button>
+
+            <button class="btn" data-action="number" data-value="7">7</button>
+            <button class="btn" data-action="number" data-value="8">8</button>
+            <button class="btn" data-action="number" data-value="9">9</button>
+            <button class="btn operator" data-action="operator" data-value="-">−</button>
+
+            <button class="btn" data-action="number" data-value="4">4</button>
+            <button class="btn" data-action="number" data-value="5">5</button>
+            <button class="btn" data-action="number" data-value="6">6</button>
+            <button class="btn operator" data-action="operator" data-value="+">+</button>
+
+            <button class="btn" data-action="number" data-value="1">1</button>
+            <button class="btn" data-action="number" data-value="2">2</button>
+            <button class="btn" data-action="number" data-value="3">3</button>
+            <button class="btn equal" data-action="equal">=</button>
+
+            <button class="btn" style="grid-column: span 2;" data-action="number" data-value="0">0</button>
+            <button class="btn" data-action="decimal" data-value=".">.</button>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById("display");
+        let current = "0";
+        let firstOperand = null;
+        let operator = null;
+        let waiting = false;
+
+        function update() {
+            display.textContent = current;
+        }
+
+        function calculate(a, b, op) {
+            a = parseFloat(a);
+            b = parseFloat(b);
+            switch (op) {
+                case "+":
+                    return a + b;
+                case "-":
+                    return a - b;
+                case "*":
+                    return a * b;
+                case "/":
+                    return b === 0 ? "Error" : a / b;
+            }
+        }
+
+        document.querySelectorAll(".btn").forEach(btn => {
+            btn.addEventListener("click", e => {
+                const action = e.target.dataset.action;
+                const value = e.target.dataset.value;
+
+                if (action === "number") {
+                    if (waiting) {
+                        current = value;
+                        waiting = false;
+                    } else {
+                        current = current === "0" ? value : current + value;
+                    }
+                }
+
+                if (action === "decimal" && !current.includes(".")) {
+                    current += ".";
+                }
+
+                if (action === "operator") {
+                    if (firstOperand === null) {
+                        firstOperand = current;
+                    } else if (!waiting) {
+                        firstOperand = calculate(firstOperand, current, operator);
+                        current = firstOperand;
+                    }
+                    operator = value;
+                    waiting = true;
+                }
+
+                if (action === "equal") {
+                    if (operator && firstOperand !== null) {
+                        current = calculate(firstOperand, current, operator);
+                        firstOperand = null;
+                        operator = null;
+                        waiting = false;
+                    }
+                }
+
+                if (action === "clear") {
+                    current = "0";
+                    firstOperand = null;
+                    operator = null;
+                    waiting = false;
+                }
+
+                if (action === "delete") {
+                    current = current.length > 1 ? current.slice(0, -1) : "0";
+                }
+
+                update();
+            });
+        });
+
+        update();
+    </script>
+</body>
+
+</html>
